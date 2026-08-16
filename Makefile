@@ -1,7 +1,7 @@
 # AI_GEO Platform — reproducibility one-liners.
 # Everything here runs OFFLINE and spends $0 except `run-live` (guarded to $2/provider).
 
-.PHONY: help install test lint verify demos report audit clean
+.PHONY: help install test lint verify doctor govern attest demos report audit clean
 
 help:  ## show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -17,6 +17,14 @@ lint:  ## ruff lint the whole repo
 	uv run ruff check .
 
 verify: test lint  ## the "prove it all passes" gate: tests + lint
+
+doctor:  ## privacy gate: fail if any secret/PII/run-data is tracked in git
+	uv run python scripts/doctor.py
+
+govern:  ## governance gate: recipe/card pairs well-formed (9 sections, >=4 failure modes)
+	uv run python scripts/govern.py
+
+attest: verify govern doctor  ## the full attestation gate: verify + governance + privacy
 
 demos:  ## run every offline demo ($0 — synthetic/simulated data)
 	uv run python pocs/metrics/demo.py
